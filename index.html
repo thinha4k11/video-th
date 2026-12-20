@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>video-th — The X-Files (Season 1)</title>
+  <title>video-th — The X-Files (Season 1–11)</title>
   <style>
     :root {
       --bg: #0a0d12;
@@ -43,10 +43,11 @@
 
     .brand {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .brand-badge {
@@ -58,10 +59,20 @@
       text-transform: uppercase;
     }
 
-    .show-name {
-      color: var(--muted);
-      font-weight: 500;
-      font-size: 0.92rem;
+    .season-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .season-select:hover {
+      background: var(--surface-2);
     }
 
     .top-actions {
@@ -140,7 +151,7 @@
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 330px;
-      min-height: calc(100vh - 54px);
+      min-height: calc(100vh - 56px);
     }
 
     .main.theater {
@@ -178,7 +189,6 @@
       display: block;
     }
 
-    /* Chế độ cắt khung + khóa cuộn */
     .player-box.cropped iframe {
       position: absolute;
       left: 0;
@@ -224,7 +234,7 @@
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      max-height: calc(100vh - 54px);
+      max-height: calc(100vh - 56px);
     }
 
     .main.theater .sidebar {
@@ -398,7 +408,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-badge">video-th</span>
-      <span class="show-name">The X-Files — Season 1</span>
+      <select class="season-select" id="seasonSelect" aria-label="Chọn phần phim"></select>
     </div>
     <div class="top-actions">
       <button class="btn btn-sm" id="popupToggleBtn" title="Chặn nhảy tab quảng cáo (Tắt đi nếu video không phát được)">🛡 Chặn popup: BẬT</button>
@@ -409,7 +419,7 @@
         <button class="btn btn-sm" id="cropDownBtn" title="Dịch khung xuống">▼</button>
       </div>
       <button class="btn" id="theaterBtn">⛶ Rạp</button>
-      <button class="btn" id="resetBtn">↺ Đặt lại</button>
+      <button class="btn" id="resetBtn" title="Đặt lại tiến độ của phần đang chọn">↺ Đặt lại</button>
     </div>
   </header>
 
@@ -464,11 +474,11 @@
 
       <div class="sidebar-footer">
         <details>
-          <summary>+ Thêm tập / link mới</summary>
+          <summary>+ Thêm tập / link mới vào phần này</summary>
           <form class="add-form" id="addForm">
-            <input type="text" id="newTitle" placeholder="Tên tập (VD: Tập 25)" required />
+            <input type="text" id="newTitle" placeholder="Tên tập (VD: Tập đặc biệt)" required />
             <input type="url" id="newUrl" placeholder="Dán link phim (https://...)" required />
-            <button type="submit" class="btn btn-primary">Thêm vào video-th</button>
+            <button type="submit" class="btn btn-primary">Thêm vào phần này</button>
           </form>
         </details>
       </div>
@@ -476,21 +486,41 @@
   </main>
 
   <script>
-    const BASE_URL = "https://phimfun.net/xem-phim/the-x-files-season-1-4717/tap-";
-    const STORAGE_KEY = "video_th_xfiles_s1_v2";
+    const STORAGE_KEY = "video_th_xfiles_all_v1";
 
-    const DEFAULT_EPISODES = [
+    const S1_TITLES = [
       "Pilot", "Deep Throat", "Squeeze", "Conduit", "The Jersey Devil",
       "Shadows", "Ghost in the Machine", "Ice", "Space", "Fallen Angel",
       "Eve", "Fire", "Beyond the Sea", "Gender Bender", "Lazarus",
       "Young at Heart", "E.B.E.", "Miracle Man", "Shapes", "Darkness Falls",
       "Tooms", "Born Again", "Roland", "The Erlenmeyer Flask"
-    ].map((title, idx) => ({
-      id: idx + 1,
-      label: `Tập ${idx + 1}`,
-      title,
-      url: `${BASE_URL}${idx + 1}`
-    }));
+    ];
+
+    const SEASONS = [
+      { id: "s1", name: "The X-Files — Season 1", slug: "the-x-files-season-1-4717", count: 24, titles: S1_TITLES },
+      { id: "s2", name: "The X-Files — Season 2", slug: "the-x-files-season-2-4718", count: 25 },
+      { id: "s3", name: "The X-Files — Season 3", slug: "the-x-files-season-3-4719", count: 24 },
+      { id: "s4", name: "The X-Files — Season 4", slug: "the-x-files-season-4-4720", count: 24 },
+      { id: "s5", name: "The X-Files — Season 5", slug: "the-x-files-season-5-4721", count: 20 },
+      { id: "s6", name: "The X-Files — Season 6", slug: "the-x-files-season-6-4722", count: 22 },
+      { id: "s7", name: "The X-Files — Season 7", slug: "the-x-files-season-7-4723", count: 22 },
+      { id: "s8", name: "The X-Files — Season 8", slug: "the-x-files-season-8-4724", count: 21 },
+      { id: "s9", name: "The X-Files — Season 9", slug: "the-x-files-season-9-4725", count: 20 },
+      { id: "s10", name: "The X-Files — Season 10", slug: "the-x-files-season-10-4726", count: 6 },
+      { id: "s11", name: "The X-Files — Season 11", slug: "the-x-files-season-11-4727", count: 10 }
+    ];
+
+    function buildSeasonEpisodes(season) {
+      return Array.from({ length: season.count }, (_, idx) => {
+        const num = idx + 1;
+        return {
+          id: `${season.id}_ep_${num}`,
+          label: `Tập ${num}`,
+          title: (season.titles && season.titles[idx]) ? season.titles[idx] : `${season.name.split("—")[1].trim()} • Tập ${num}`,
+          url: `https://phimfun.net/xem-phim/${season.slug}/tap-${num}`
+        };
+      });
+    }
 
     function loadState() {
       try {
@@ -498,9 +528,10 @@
         if (raw) return JSON.parse(raw);
       } catch (e) {}
       return {
+        currentSeasonId: "s1",
+        currentEpBySeason: {},
         watched: [],
-        currentId: 1,
-        customEpisodes: [],
+        customBySeason: {},
         cropEnabled: true,
         cropTop: 72,
         blockPopup: true
@@ -517,6 +548,7 @@
     const mainLayout = document.getElementById("mainLayout");
     const playerBox = document.getElementById("playerBox");
     let videoFrame = document.getElementById("videoFrame");
+    const seasonSelect = document.getElementById("seasonSelect");
     const nowLabel = document.getElementById("nowLabel");
     const nowTitle = document.getElementById("nowTitle");
     const prevBtn = document.getElementById("prevBtn");
@@ -534,6 +566,30 @@
     const cropUpBtn = document.getElementById("cropUpBtn");
     const cropDownBtn = document.getElementById("cropDownBtn");
     const cropVal = document.getElementById("cropVal");
+
+    function getCurrentSeason() {
+      return SEASONS.find(s => s.id === state.currentSeasonId) || SEASONS[0];
+    }
+
+    function getSeasonEpisodes(season) {
+      const base = buildSeasonEpisodes(season);
+      const custom = (state.customBySeason && state.customBySeason[season.id]) || [];
+      return [...base, ...custom];
+    }
+
+    function populateSeasonSelect() {
+      const watchedSet = new Set(state.watched || []);
+      seasonSelect.innerHTML = "";
+      SEASONS.forEach(s => {
+        const eps = getSeasonEpisodes(s);
+        const done = eps.filter(e => watchedSet.has(e.id)).length;
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} (${done}/${eps.length})`;
+        if (s.id === state.currentSeasonId) opt.selected = true;
+        seasonSelect.appendChild(opt);
+      });
+    }
 
     function rebuildIframe(url) {
       const lockScroll = state.cropEnabled !== false;
@@ -583,78 +639,72 @@
       cropDownBtn.disabled = !cropEnabled;
     }
 
-    popupToggleBtn.addEventListener("click", () => {
-      state.blockPopup = !(state.blockPopup !== false);
-      saveState();
-      applyPlayerSettings(true);
-    });
-
-    cropToggleBtn.addEventListener("click", () => {
-      state.cropEnabled = !(state.cropEnabled !== false);
-      saveState();
-      applyPlayerSettings(true);
-    });
-
-    cropUpBtn.addEventListener("click", () => {
-      state.cropTop = Math.min(300, (state.cropTop ?? 72) + 8);
-      saveState();
-      applyPlayerSettings(false);
-    });
-
-    cropDownBtn.addEventListener("click", () => {
-      state.cropTop = Math.max(0, (state.cropTop ?? 72) - 8);
-      saveState();
-      applyPlayerSettings(false);
-    });
-
-    function getAllEpisodes() {
-      return [...DEFAULT_EPISODES, ...(state.customEpisodes || [])];
-    }
-
-    function selectEpisode(id, shouldScroll = false) {
-      const episodes = getAllEpisodes();
-      const idx = episodes.findIndex(e => e.id === id);
+    function selectEpisode(epId, shouldScroll = false) {
+      const season = getCurrentSeason();
+      const episodes = getSeasonEpisodes(season);
+      const idx = episodes.findIndex(e => e.id === epId);
       const ep = episodes[idx >= 0 ? idx : 0];
       if (!ep) return;
 
-      state.currentId = ep.id;
+      state.currentEpBySeason = state.currentEpBySeason || {};
+      state.currentEpBySeason[season.id] = ep.id;
       saveState();
 
       rebuildIframe(ep.url);
       applyPlayerSettings(false);
 
-      nowLabel.textContent = `Đang mở • ${ep.label}`;
+      nowLabel.textContent = `${season.name} • ${ep.label}`;
       nowTitle.textContent = `${ep.label}: ${ep.title}`;
       openExternalBtn.href = ep.url;
 
+      const sIdx = SEASONS.findIndex(s => s.id === season.id);
       prevBtn.disabled = idx <= 0;
-      nextBtn.disabled = idx >= episodes.length - 1;
+      nextBtn.disabled = (idx >= episodes.length - 1) && (sIdx >= SEASONS.length - 1);
 
-      prevBtn.onclick = () => idx > 0 && selectEpisode(episodes[idx - 1].id, true);
+      prevBtn.onclick = () => {
+        if (idx > 0) selectEpisode(episodes[idx - 1].id, true);
+      };
+
       nextBtn.onclick = () => {
         if (!state.watched.includes(ep.id)) {
           state.watched.push(ep.id);
           saveState();
         }
-        if (idx < episodes.length - 1) selectEpisode(episodes[idx + 1].id, true);
+        if (idx < episodes.length - 1) {
+          selectEpisode(episodes[idx + 1].id, true);
+        } else if (sIdx < SEASONS.length - 1) {
+          switchSeason(SEASONS[sIdx + 1].id);
+        }
       };
 
       render(shouldScroll);
     }
 
-    function toggleWatched(id) {
-      if (state.watched.includes(id)) {
-        state.watched = state.watched.filter(x => x !== id);
+    function switchSeason(seasonId) {
+      state.currentSeasonId = seasonId;
+      saveState();
+      const season = getCurrentSeason();
+      const episodes = getSeasonEpisodes(season);
+      const savedEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      selectEpisode(savedEpId || (episodes[0] && episodes[0].id), true);
+    }
+
+    function toggleWatched(epId) {
+      if (state.watched.includes(epId)) {
+        state.watched = state.watched.filter(x => x !== epId);
       } else {
-        state.watched.push(id);
+        state.watched.push(epId);
       }
       saveState();
       render();
     }
 
     function render(shouldScroll = false) {
-      const episodes = getAllEpisodes();
-      const watchedSet = new Set(state.watched);
+      const season = getCurrentSeason();
+      const episodes = getSeasonEpisodes(season);
+      const watchedSet = new Set(state.watched || []);
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+
       const total = episodes.length;
       const done = episodes.filter(e => watchedSet.has(e.id)).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -663,7 +713,9 @@
       progressPercent.textContent = `${pct}%`;
       progressFill.style.width = `${pct}%`;
 
-      const isCurrentWatched = watchedSet.has(state.currentId);
+      populateSeasonSelect();
+
+      const isCurrentWatched = watchedSet.has(currentEpId);
       markCurrentBtn.textContent = isCurrentWatched ? "✓ Đã xem tập này" : "Đánh dấu đã xem";
       markCurrentBtn.style.borderColor = isCurrentWatched ? "var(--accent)" : "";
       markCurrentBtn.style.color = isCurrentWatched ? "#4ade80" : "";
@@ -677,7 +729,7 @@
       epList.innerHTML = "";
       filtered.forEach(ep => {
         const isWatched = watchedSet.has(ep.id);
-        const isActive = ep.id === state.currentId;
+        const isActive = ep.id === currentEpId;
 
         const row = document.createElement("div");
         row.className = `ep-item${isActive ? " active" : ""}${isWatched ? " watched" : ""}`;
@@ -703,7 +755,37 @@
       });
     }
 
-    markCurrentBtn.addEventListener("click", () => toggleWatched(state.currentId));
+    seasonSelect.addEventListener("change", (e) => switchSeason(e.target.value));
+
+    popupToggleBtn.addEventListener("click", () => {
+      state.blockPopup = !(state.blockPopup !== false);
+      saveState();
+      applyPlayerSettings(true);
+    });
+
+    cropToggleBtn.addEventListener("click", () => {
+      state.cropEnabled = !(state.cropEnabled !== false);
+      saveState();
+      applyPlayerSettings(true);
+    });
+
+    cropUpBtn.addEventListener("click", () => {
+      state.cropTop = Math.min(300, (state.cropTop ?? 72) + 8);
+      saveState();
+      applyPlayerSettings(false);
+    });
+
+    cropDownBtn.addEventListener("click", () => {
+      state.cropTop = Math.max(0, (state.cropTop ?? 72) - 8);
+      saveState();
+      applyPlayerSettings(false);
+    });
+
+    markCurrentBtn.addEventListener("click", () => {
+      const season = getCurrentSeason();
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      if (currentEpId) toggleWatched(currentEpId);
+    });
 
     reloadFrameBtn.addEventListener("click", () => {
       if (videoFrame.src) {
@@ -717,8 +799,10 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm("Xóa toàn bộ tiến độ đã xem trên video-th?")) {
-        state.watched = [];
+      const season = getCurrentSeason();
+      if (confirm(`Xóa toàn bộ dấu đã xem của ${season.name}?`)) {
+        const eps = new Set(getSeasonEpisodes(season).map(e => e.id));
+        state.watched = (state.watched || []).filter(id => !eps.has(id));
         saveState();
         render();
       }
@@ -735,23 +819,27 @@
 
     document.getElementById("addForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const season = getCurrentSeason();
       const titleInput = document.getElementById("newTitle");
       const urlInput = document.getElementById("newUrl");
-      const all = getAllEpisodes();
+      const all = getSeasonEpisodes(season);
+
       const newEp = {
-        id: Date.now(),
+        id: `${season.id}_custom_${Date.now()}`,
         label: `Tập ${all.length + 1}`,
         title: titleInput.value.trim(),
         url: urlInput.value.trim()
       };
-      state.customEpisodes = [...(state.customEpisodes || []), newEp];
+
+      state.customBySeason = state.customBySeason || {};
+      state.customBySeason[season.id] = [...(state.customBySeason[season.id] || []), newEp];
       saveState();
       titleInput.value = "";
       urlInput.value = "";
       selectEpisode(newEp.id, true);
     });
 
-    selectEpisode(state.currentId || 1, true);
+    switchSeason(state.currentSeasonId || "s1");
   </script>
 </body>
 </html>
