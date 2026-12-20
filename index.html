@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>video-th — The X-Files (Season 1)</title>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --surface: #121720;
+      --surface-2: #19212d;
+      --border: #243040;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.15);
+      --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #052e16;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    .show-name {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crop-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+
+    .crop-val {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 40px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .btn:hover { border-color: var(--muted); background: #222c3c; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-primary:hover { background: #4ade80; border-color: #4ade80; }
+
+    .btn-active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #4ade80;
+    }
+
+    .btn-blue {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-blue:hover { background: #0369a1; }
+
+    /* Main Layout */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      min-height: calc(100vh - 54px);
+    }
+
+    .main.theater {
+      grid-template-columns: 1fr;
+    }
+
+    /* Player Column */
+    .player-col {
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px;
+      gap: 12px;
+    }
+
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .main.theater .player-box {
+      aspect-ratio: auto;
+      height: 78vh;
+    }
+
+    .player-box iframe {
+      border: none;
+      background: #000;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Chế độ cắt khung + khóa cuộn */
+    .player-box.cropped iframe {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .now-playing-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .now-playing-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 54px);
+    }
+
+    .main.theater .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      max-height: none;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.25s ease;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    .ep-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ep-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--bg);
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+
+    .ep-item:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .ep-item.active {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+    }
+
+    .ep-item.watched .ep-name {
+      color: var(--muted);
+    }
+
+    .ep-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ep-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ep-item.active .ep-num { color: var(--blue); }
+
+    .ep-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-btn.done {
+      background: var(--accent-dim);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+    }
+
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-footer summary {
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .add-form input {
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { max-height: none; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">video-th</span>
+      <span class="show-name">The X-Files — Season 1</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-sm" id="popupToggleBtn" title="Chặn nhảy tab quảng cáo (Tắt đi nếu video không phát được)">🛡 Chặn popup: BẬT</button>
+      <div class="crop-group" title="Tắt cắt khung khi cần cuộn xuống đổi Server">
+        <button class="btn btn-sm" id="cropToggleBtn">✂ Cắt khung: BẬT</button>
+        <button class="btn btn-sm" id="cropUpBtn" title="Dịch khung lên">▲</button>
+        <span class="crop-val" id="cropVal">72px</span>
+        <button class="btn btn-sm" id="cropDownBtn" title="Dịch khung xuống">▼</button>
+      </div>
+      <button class="btn" id="theaterBtn">⛶ Rạp</button>
+      <button class="btn" id="resetBtn">↺ Đặt lại</button>
+    </div>
+  </header>
+
+  <main class="main" id="mainLayout">
+    <!-- Khu vực xem phim -->
+    <section class="player-col">
+      <div class="player-box cropped" id="playerBox">
+        <iframe
+          id="videoFrame"
+          src=""
+          scrolling="no"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+          allowfullscreen
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
+
+      <div class="player-bar">
+        <div>
+          <div class="now-playing-label" id="nowLabel">Đang phát</div>
+          <div class="now-playing-title" id="nowTitle">Chọn tập để bắt đầu</div>
+        </div>
+        <div class="player-controls">
+          <button class="btn" id="prevBtn">⏮ Tập trước</button>
+          <button class="btn" id="markCurrentBtn">✓ Đánh dấu đã xem</button>
+          <button class="btn btn-primary" id="nextBtn">Tập sau ⏭</button>
+          <button class="btn" id="reloadFrameBtn" title="Tải lại khung phát">↻</button>
+          <a class="btn btn-blue" id="openExternalBtn" href="#" target="_blank" rel="noopener">Mở tab mới ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Danh sách tập -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="progress-meta">
+          <span id="progressText">Đã xem 0 / 24 tập</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Tất cả</button>
+          <button class="filter-btn" data-filter="unwatched">Chưa xem</button>
+          <button class="filter-btn" data-filter="watched">Đã xem</button>
+        </div>
+      </div>
+
+      <div class="ep-list" id="epList"></div>
+
+      <div class="sidebar-footer">
+        <details>
+          <summary>+ Thêm tập / link mới</summary>
+          <form class="add-form" id="addForm">
+            <input type="text" id="newTitle" placeholder="Tên tập (VD: Tập 25)" required />
+            <input type="url" id="newUrl" placeholder="Dán link phim (https://...)" required />
+            <button type="submit" class="btn btn-primary">Thêm vào video-th</button>
+          </form>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const BASE_URL = "https://phimfun.net/xem-phim/the-x-files-season-1-4717/tap-";
+    const STORAGE_KEY = "video_th_xfiles_s1_v2";
+
+    const DEFAULT_EPISODES = [
+      "Pilot", "Deep Throat", "Squeeze", "Conduit", "The Jersey Devil",
+      "Shadows", "Ghost in the Machine", "Ice", "Space", "Fallen Angel",
+      "Eve", "Fire", "Beyond the Sea", "Gender Bender", "Lazarus",
+      "Young at Heart", "E.B.E.", "Miracle Man", "Shapes", "Darkness Falls",
+      "Tooms", "Born Again", "Roland", "The Erlenmeyer Flask"
+    ].map((title, idx) => ({
+      id: idx + 1,
+      label: `Tập ${idx + 1}`,
+      title,
+      url: `${BASE_URL}${idx + 1}`
+    }));
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        watched: [],
+        currentId: 1,
+        customEpisodes: [],
+        cropEnabled: true,
+        cropTop: 72,
+        blockPopup: true
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    const mainLayout = document.getElementById("mainLayout");
+    const playerBox = document.getElementById("playerBox");
+    let videoFrame = document.getElementById("videoFrame");
+    const nowLabel = document.getElementById("nowLabel");
+    const nowTitle = document.getElementById("nowTitle");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const markCurrentBtn = document.getElementById("markCurrentBtn");
+    const openExternalBtn = document.getElementById("openExternalBtn");
+    const reloadFrameBtn = document.getElementById("reloadFrameBtn");
+    const epList = document.getElementById("epList");
+    const progressText = document.getElementById("progressText");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+
+    const popupToggleBtn = document.getElementById("popupToggleBtn");
+    const cropToggleBtn = document.getElementById("cropToggleBtn");
+    const cropUpBtn = document.getElementById("cropUpBtn");
+    const cropDownBtn = document.getElementById("cropDownBtn");
+    const cropVal = document.getElementById("cropVal");
+
+    function rebuildIframe(url) {
+      const lockScroll = state.cropEnabled !== false;
+      const blockPopup = state.blockPopup !== false;
+
+      const newFrame = document.createElement("iframe");
+      newFrame.id = "videoFrame";
+      newFrame.src = url;
+      newFrame.setAttribute("scrolling", lockScroll ? "no" : "yes");
+      if (blockPopup) {
+        newFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+      }
+      newFrame.setAttribute("allowfullscreen", "");
+      newFrame.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
+      newFrame.setAttribute("referrerpolicy", "no-referrer");
+
+      playerBox.innerHTML = "";
+      playerBox.appendChild(newFrame);
+      videoFrame = newFrame;
+    }
+
+    function applyPlayerSettings(shouldRebuild = false) {
+      const cropEnabled = state.cropEnabled !== false;
+      const blockPopup = state.blockPopup !== false;
+      const top = typeof state.cropTop === "number" ? state.cropTop : 72;
+
+      if (shouldRebuild && videoFrame.src) {
+        rebuildIframe(videoFrame.src);
+      }
+
+      playerBox.classList.toggle("cropped", cropEnabled);
+      if (cropEnabled) {
+        videoFrame.style.top = `-${top}px`;
+        videoFrame.style.height = `calc(100% + ${top}px)`;
+      } else {
+        videoFrame.style.top = "0px";
+        videoFrame.style.height = "100%";
+      }
+
+      popupToggleBtn.textContent = blockPopup ? "🛡 Chặn popup: BẬT" : "🛡 Chặn popup: TẮT";
+      popupToggleBtn.classList.toggle("btn-active", blockPopup);
+
+      cropToggleBtn.textContent = cropEnabled ? "✂ Cắt khung: BẬT" : "✂ Cắt khung: TẮT";
+      cropToggleBtn.classList.toggle("btn-active", cropEnabled);
+      cropVal.textContent = `${top}px`;
+      cropUpBtn.disabled = !cropEnabled;
+      cropDownBtn.disabled = !cropEnabled;
+    }
+
+    popupToggleBtn.addEventListener("click", () => {
+      state.blockPopup = !(state.blockPopup !== false);
+      saveState();
+      applyPlayerSettings(true);
+    });
+
+    cropToggleBtn.addEventListener("click", () => {
+      state.cropEnabled = !(state.cropEnabled !== false);
+      saveState();
+      applyPlayerSettings(true);
+    });
+
+    cropUpBtn.addEventListener("click", () => {
+      state.cropTop = Math.min(300, (state.cropTop ?? 72) + 8);
+      saveState();
+      applyPlayerSettings(false);
+    });
+
+    cropDownBtn.addEventListener("click", () => {
+      state.cropTop = Math.max(0, (state.cropTop ?? 72) - 8);
+      saveState();
+      applyPlayerSettings(false);
+    });
+
+    function getAllEpisodes() {
+      return [...DEFAULT_EPISODES, ...(state.customEpisodes || [])];
+    }
+
+    function selectEpisode(id, shouldScroll = false) {
+      const episodes = getAllEpisodes();
+      const idx = episodes.findIndex(e => e.id === id);
+      const ep = episodes[idx >= 0 ? idx : 0];
+      if (!ep) return;
+
+      state.currentId = ep.id;
+      saveState();
+
+      rebuildIframe(ep.url);
+      applyPlayerSettings(false);
+
+      nowLabel.textContent = `Đang mở • ${ep.label}`;
+      nowTitle.textContent = `${ep.label}: ${ep.title}`;
+      openExternalBtn.href = ep.url;
+
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= episodes.length - 1;
+
+      prevBtn.onclick = () => idx > 0 && selectEpisode(episodes[idx - 1].id, true);
+      nextBtn.onclick = () => {
+        if (!state.watched.includes(ep.id)) {
+          state.watched.push(ep.id);
+          saveState();
+        }
+        if (idx < episodes.length - 1) selectEpisode(episodes[idx + 1].id, true);
+      };
+
+      render(shouldScroll);
+    }
+
+    function toggleWatched(id) {
+      if (state.watched.includes(id)) {
+        state.watched = state.watched.filter(x => x !== id);
+      } else {
+        state.watched.push(id);
+      }
+      saveState();
+      render();
+    }
+
+    function render(shouldScroll = false) {
+      const episodes = getAllEpisodes();
+      const watchedSet = new Set(state.watched);
+      const total = episodes.length;
+      const done = episodes.filter(e => watchedSet.has(e.id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      progressText.textContent = `Đã xem ${done} / ${total} tập`;
+      progressPercent.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+
+      const isCurrentWatched = watchedSet.has(state.currentId);
+      markCurrentBtn.textContent = isCurrentWatched ? "✓ Đã xem tập này" : "Đánh dấu đã xem";
+      markCurrentBtn.style.borderColor = isCurrentWatched ? "var(--accent)" : "";
+      markCurrentBtn.style.color = isCurrentWatched ? "#4ade80" : "";
+
+      const filtered = episodes.filter(ep => {
+        if (currentFilter === "watched") return watchedSet.has(ep.id);
+        if (currentFilter === "unwatched") return !watchedSet.has(ep.id);
+        return true;
+      });
+
+      epList.innerHTML = "";
+      filtered.forEach(ep => {
+        const isWatched = watchedSet.has(ep.id);
+        const isActive = ep.id === state.currentId;
+
+        const row = document.createElement("div");
+        row.className = `ep-item${isActive ? " active" : ""}${isWatched ? " watched" : ""}`;
+        row.innerHTML = `
+          <div class="ep-info">
+            <div class="ep-num">${ep.label}</div>
+            <div class="ep-name">${ep.title}</div>
+          </div>
+          <button class="check-btn ${isWatched ? "done" : ""}" title="Đánh dấu đã xem">✓</button>
+        `;
+
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".check-btn")) return;
+          selectEpisode(ep.id);
+        });
+
+        row.querySelector(".check-btn").addEventListener("click", () => toggleWatched(ep.id));
+        epList.appendChild(row);
+
+        if (isActive && shouldScroll) {
+          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+
+    markCurrentBtn.addEventListener("click", () => toggleWatched(state.currentId));
+
+    reloadFrameBtn.addEventListener("click", () => {
+      if (videoFrame.src) {
+        rebuildIframe(videoFrame.src);
+        applyPlayerSettings(false);
+      }
+    });
+
+    document.getElementById("theaterBtn").addEventListener("click", () => {
+      mainLayout.classList.toggle("theater");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Xóa toàn bộ tiến độ đã xem trên video-th?")) {
+        state.watched = [];
+        saveState();
+        render();
+      }
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("newTitle");
+      const urlInput = document.getElementById("newUrl");
+      const all = getAllEpisodes();
+      const newEp = {
+        id: Date.now(),
+        label: `Tập ${all.length + 1}`,
+        title: titleInput.value.trim(),
+        url: urlInput.value.trim()
+      };
+      state.customEpisodes = [...(state.customEpisodes || []), newEp];
+      saveState();
+      titleInput.value = "";
+      urlInput.value = "";
+      selectEpisode(newEp.id, true);
+    });
+
+    selectEpisode(state.currentId || 1, true);
+  </script>
+</body>
+</html>
