@@ -189,10 +189,11 @@
       display: block;
     }
 
+    /* Cắt viền xám trái/phải và khóa cuộn khi bật Cắt khung */
     .player-box.cropped iframe {
       position: absolute;
-      left: 0;
-      width: 100%;
+      left: -12px;
+      width: calc(100% + 24px);
       overflow: hidden;
     }
 
@@ -402,6 +403,17 @@
       .main { grid-template-columns: 1fr; }
       .sidebar { max-height: none; border-left: none; border-top: 1px solid var(--border); }
     }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; gap: 8px; }
+      .player-col { padding: 10px 10px; }
+      .player-box.cropped iframe {
+        left: -15px;
+        width: calc(100% + 30px);
+      }
+      .btn { padding: 6px 10px; font-size: 0.8rem; }
+      .btn-sm { padding: 4px 7px; font-size: 0.76rem; }
+    }
   </style>
 </head>
 <body>
@@ -411,11 +423,11 @@
       <select class="season-select" id="seasonSelect" aria-label="Chọn phần phim"></select>
     </div>
     <div class="top-actions">
-      <button class="btn btn-sm" id="popupToggleBtn" title="Chặn nhảy tab quảng cáo (Tắt đi nếu video không phát được)">🛡 Chặn popup: BẬT</button>
+      <button class="btn btn-sm" id="popupToggleBtn" title="Chặn nhảy tab quảng cáo">🛡 Chặn popup: BẬT</button>
       <div class="crop-group" title="Tắt cắt khung khi cần cuộn xuống đổi Server">
         <button class="btn btn-sm" id="cropToggleBtn">✂ Cắt khung: BẬT</button>
         <button class="btn btn-sm" id="cropUpBtn" title="Dịch khung lên">▲</button>
-        <span class="crop-val" id="cropVal">72px</span>
+        <span class="crop-val" id="cropVal">96px</span>
         <button class="btn btn-sm" id="cropDownBtn" title="Dịch khung xuống">▼</button>
       </div>
       <button class="btn" id="theaterBtn">⛶ Rạp</button>
@@ -509,6 +521,25 @@
       { id: "s11", name: "The X-Files — Season 11", slug: "the-x-files-season-11-4727", count: 10 }
     ];
 
+    function isMobileView() {
+      return window.innerWidth <= 600;
+    }
+
+    function getCropTop() {
+      if (isMobileView()) {
+        return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 96;
+      }
+      return typeof state.cropTop === "number" ? state.cropTop : 72;
+    }
+
+    function setCropTop(val) {
+      if (isMobileView()) {
+        state.cropTopMobile = val;
+      } else {
+        state.cropTop = val;
+      }
+    }
+
     function buildSeasonEpisodes(season) {
       return Array.from({ length: season.count }, (_, idx) => {
         const num = idx + 1;
@@ -533,6 +564,7 @@
         customBySeason: {},
         cropEnabled: true,
         cropTop: 72,
+        cropTopMobile: 96,
         blockPopup: true
       };
     }
@@ -612,7 +644,7 @@
     function applyPlayerSettings(shouldRebuild = false) {
       const cropEnabled = state.cropEnabled !== false;
       const blockPopup = state.blockPopup !== false;
-      const top = typeof state.cropTop === "number" ? state.cropTop : 72;
+      const top = getCropTop();
 
       if (shouldRebuild && videoFrame.src) {
         rebuildIframe(videoFrame.src);
@@ -768,16 +800,18 @@
     });
 
     cropUpBtn.addEventListener("click", () => {
-      state.cropTop = Math.min(300, (state.cropTop ?? 72) + 8);
+      setCropTop(Math.min(300, getCropTop() + 4));
       saveState();
       applyPlayerSettings(false);
     });
 
     cropDownBtn.addEventListener("click", () => {
-      state.cropTop = Math.max(0, (state.cropTop ?? 72) - 8);
+      setCropTop(Math.max(0, getCropTop() - 4));
       saveState();
       applyPlayerSettings(false);
     });
+
+    window.addEventListener("resize", () => applyPlayerSettings(false));
 
     markCurrentBtn.addEventListener("click", () => {
       const season = getCurrentSeason();
