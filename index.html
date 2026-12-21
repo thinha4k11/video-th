@@ -2,7 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="video-th" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <title>video-th — The X-Files (Season 1–11)</title>
   <style>
     :root {
@@ -37,7 +43,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 18px 10px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
@@ -447,7 +453,7 @@
     }
 
     @media (max-width: 600px) {
-      .topbar { padding: 10px 12px; gap: 8px; }
+      .topbar { padding: max(10px, env(safe-area-inset-top)) 12px 10px; gap: 8px; }
       .player-col { padding: 10px 10px; }
       .player-box.cropped iframe {
         left: -15px;
