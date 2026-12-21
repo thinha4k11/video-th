@@ -16,6 +16,7 @@
       --accent-dim: rgba(34, 197, 94, 0.15);
       --blue: #38bdf8;
       --blue-dim: rgba(56, 189, 248, 0.15);
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,9 +72,7 @@
       outline: none;
     }
 
-    .season-select:hover {
-      background: var(--surface-2);
-    }
+    .season-select:hover { background: var(--surface-2); }
 
     .top-actions {
       display: flex;
@@ -116,34 +115,16 @@
       transition: 0.15s ease;
     }
 
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 0.78rem;
-    }
-
+    .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
     .btn:hover { border-color: var(--muted); background: #222c3c; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #052e16;
-    }
-
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
     .btn-primary:hover { background: #4ade80; border-color: #4ade80; }
 
-    .btn-active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: #4ade80;
-    }
+    .btn-active { background: var(--accent-dim); border-color: var(--accent); color: #4ade80; }
 
-    .btn-blue {
-      background: #0284c7;
-      border-color: #0ea5e9;
-      color: #fff;
-    }
-
+    .btn-blue { background: #0284c7; border-color: #0ea5e9; color: #fff; }
     .btn-blue:hover { background: #0369a1; }
 
     /* Main Layout */
@@ -154,9 +135,7 @@
       min-height: calc(100vh - 56px);
     }
 
-    .main.theater {
-      grid-template-columns: 1fr;
-    }
+    .main.theater { grid-template-columns: 1fr; }
 
     /* Player Column */
     .player-col {
@@ -189,13 +168,28 @@
       display: block;
     }
 
-    /* Cắt viền xám trái/phải và khóa cuộn khi bật Cắt khung */
     .player-box.cropped iframe {
       position: absolute;
       left: -12px;
       width: calc(100% + 24px);
       overflow: hidden;
     }
+
+    .player-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 13, 18, 0.88);
+      color: var(--blue);
+      font-size: 0.95rem;
+      font-weight: 600;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .player-status.hidden { display: none; }
 
     .player-bar {
       display: flex;
@@ -215,6 +209,25 @@
       letter-spacing: 0.6px;
       color: var(--blue);
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent-dim);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .source-tag.fallback {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      border-color: var(--border);
     }
 
     .now-playing-title {
@@ -226,7 +239,31 @@
     .player-controls {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
+    }
+
+    .time-note-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .time-note-input {
+      width: 58px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      text-align: center;
     }
 
     /* Sidebar */
@@ -272,10 +309,7 @@
       transition: width 0.25s ease;
     }
 
-    .filters {
-      display: flex;
-      gap: 6px;
-    }
+    .filters { display: flex; gap: 6px; }
 
     .filter-btn {
       flex: 1;
@@ -308,7 +342,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 12px;
       border-radius: 9px;
       border: 1px solid transparent;
@@ -317,33 +351,29 @@
       transition: 0.12s ease;
     }
 
-    .ep-item:hover {
-      background: var(--surface-2);
-      border-color: var(--border);
-    }
+    .ep-item:hover { background: var(--surface-2); border-color: var(--border); }
+    .ep-item.active { background: var(--blue-dim); border-color: var(--blue); }
+    .ep-item.watched .ep-name { color: var(--muted); }
 
-    .ep-item.active {
-      background: var(--blue-dim);
-      border-color: var(--blue);
-    }
-
-    .ep-item.watched .ep-name {
-      color: var(--muted);
-    }
-
-    .ep-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .ep-info { min-width: 0; flex: 1; }
 
     .ep-num {
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .ep-item.active .ep-num { color: var(--blue); }
+
+    .ep-time-badge {
+      font-size: 0.7rem;
+      color: #facc15;
+      font-weight: 600;
+    }
 
     .ep-name {
       font-size: 0.9rem;
@@ -353,7 +383,14 @@
       text-overflow: ellipsis;
     }
 
-    .check-btn {
+    .ep-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .check-btn, .del-btn {
       width: 28px;
       height: 28px;
       border-radius: 7px;
@@ -362,13 +399,18 @@
       color: var(--muted);
       font-size: 0.85rem;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .check-btn.done {
       background: var(--accent-dim);
       border-color: rgba(34, 197, 94, 0.5);
       color: #4ade80;
+    }
+
+    .del-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
     }
 
     .sidebar-footer {
@@ -423,8 +465,9 @@
       <select class="season-select" id="seasonSelect" aria-label="Chọn phần phim"></select>
     </div>
     <div class="top-actions">
+      <button class="btn btn-sm" id="cleanToggleBtn" title="Tự động rút link phát sạch không viền">✨ Link sạch: BẬT</button>
       <button class="btn btn-sm" id="popupToggleBtn" title="Chặn nhảy tab quảng cáo">🛡 Chặn popup: BẬT</button>
-      <div class="crop-group" title="Tắt cắt khung khi cần cuộn xuống đổi Server">
+      <div class="crop-group" id="cropGroup" title="Chỉ dùng khi phát bằng trang gốc phimfun.net">
         <button class="btn btn-sm" id="cropToggleBtn">✂ Cắt khung: BẬT</button>
         <button class="btn btn-sm" id="cropUpBtn" title="Dịch khung lên">▲</button>
         <span class="crop-val" id="cropVal">96px</span>
@@ -436,9 +479,9 @@
   </header>
 
   <main class="main" id="mainLayout">
-    <!-- Khu vực xem phim -->
     <section class="player-col">
-      <div class="player-box cropped" id="playerBox">
+      <div class="player-box" id="playerBox">
+        <div class="player-status hidden" id="playerStatus">Đang lấy link phát sạch...</div>
         <iframe
           id="videoFrame"
           src=""
@@ -451,10 +494,16 @@
 
       <div class="player-bar">
         <div>
-          <div class="now-playing-label" id="nowLabel">Đang phát</div>
+          <div class="now-playing-label">
+            <span id="nowLabel">Đang phát</span>
+            <span class="source-tag hidden" id="sourceTag">Link sạch</span>
+          </div>
           <div class="now-playing-title" id="nowTitle">Chọn tập để bắt đầu</div>
         </div>
         <div class="player-controls">
+          <label class="time-note-wrap" title="Ghi nhớ phút giây đang xem dở của tập này">
+            ⏱ <input type="text" class="time-note-input" id="timeNoteInput" placeholder="00:00" maxlength="8" />
+          </label>
           <button class="btn" id="prevBtn">⏮ Tập trước</button>
           <button class="btn" id="markCurrentBtn">✓ Đánh dấu đã xem</button>
           <button class="btn btn-primary" id="nextBtn">Tập sau ⏭</button>
@@ -464,7 +513,6 @@
       </div>
     </section>
 
-    <!-- Danh sách tập -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="progress-meta">
@@ -521,23 +569,16 @@
       { id: "s11", name: "The X-Files — Season 11", slug: "the-x-files-season-11-4727", count: 10 }
     ];
 
-    function isMobileView() {
-      return window.innerWidth <= 600;
-    }
+    function isMobileView() { return window.innerWidth <= 600; }
 
     function getCropTop() {
-      if (isMobileView()) {
-        return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 96;
-      }
+      if (isMobileView()) return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 96;
       return typeof state.cropTop === "number" ? state.cropTop : 72;
     }
 
     function setCropTop(val) {
-      if (isMobileView()) {
-        state.cropTopMobile = val;
-      } else {
-        state.cropTop = val;
-      }
+      if (isMobileView()) state.cropTopMobile = val;
+      else state.cropTop = val;
     }
 
     function buildSeasonEpisodes(season) {
@@ -547,7 +588,8 @@
           id: `${season.id}_ep_${num}`,
           label: `Tập ${num}`,
           title: (season.titles && season.titles[idx]) ? season.titles[idx] : `${season.name.split("—")[1].trim()} • Tập ${num}`,
-          url: `https://phimfun.net/xem-phim/${season.slug}/tap-${num}`
+          url: `https://phimfun.net/xem-phim/${season.slug}/tap-${num}`,
+          isCustom: false
         };
       });
     }
@@ -562,6 +604,9 @@
         currentEpBySeason: {},
         watched: [],
         customBySeason: {},
+        cleanUrlCache: {},
+        timeNotes: {},
+        autoClean: true,
         cropEnabled: true,
         cropTop: 72,
         cropTopMobile: 96,
@@ -575,13 +620,18 @@
 
     let state = loadState();
     let currentFilter = "all";
+    let currentUsingClean = false;
+    let activeFetchToken = 0;
 
     const mainLayout = document.getElementById("mainLayout");
     const playerBox = document.getElementById("playerBox");
+    const playerStatus = document.getElementById("playerStatus");
     let videoFrame = document.getElementById("videoFrame");
     const seasonSelect = document.getElementById("seasonSelect");
     const nowLabel = document.getElementById("nowLabel");
+    const sourceTag = document.getElementById("sourceTag");
     const nowTitle = document.getElementById("nowTitle");
+    const timeNoteInput = document.getElementById("timeNoteInput");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const markCurrentBtn = document.getElementById("markCurrentBtn");
@@ -592,6 +642,7 @@
     const progressPercent = document.getElementById("progressPercent");
     const progressFill = document.getElementById("progressFill");
 
+    const cleanToggleBtn = document.getElementById("cleanToggleBtn");
     const popupToggleBtn = document.getElementById("popupToggleBtn");
     const cropToggleBtn = document.getElementById("cropToggleBtn");
     const cropUpBtn = document.getElementById("cropUpBtn");
@@ -604,7 +655,7 @@
 
     function getSeasonEpisodes(season) {
       const base = buildSeasonEpisodes(season);
-      const custom = (state.customBySeason && state.customBySeason[season.id]) || [];
+      const custom = ((state.customBySeason && state.customBySeason[season.id]) || []).map(e => ({ ...e, isCustom: true }));
       return [...base, ...custom];
     }
 
@@ -622,36 +673,74 @@
       });
     }
 
-    function rebuildIframe(url) {
-      const lockScroll = state.cropEnabled !== false;
+    async function fetchCleanEmbedUrl(pageUrl) {
+      if (!pageUrl.includes("phimfun.net")) return pageUrl;
+
+      const proxies = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+      ];
+
+      for (const buildProxy of proxies) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 7000);
+          const res = await fetch(buildProxy(pageUrl), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const html = await res.text();
+          const match = html.match(/<iframe[^>]+id=["']iframeStream["'][^>]+src=["']([^"']+)["']/i)
+                     || html.match(/src=["'](https:\/\/moviking\.ayama\.fun\/embed[^"']+)["']/i);
+          if (match && match[1]) {
+            return match[1].replace(/&amp;/g, "&");
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function rebuildIframe(url, isClean) {
+      currentUsingClean = isClean;
+      const shouldCrop = !isClean && (state.cropEnabled !== false);
       const blockPopup = state.blockPopup !== false;
 
       const newFrame = document.createElement("iframe");
       newFrame.id = "videoFrame";
       newFrame.src = url;
-      newFrame.setAttribute("scrolling", lockScroll ? "no" : "yes");
+      newFrame.setAttribute("scrolling", shouldCrop ? "no" : "yes");
       if (blockPopup) {
         newFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
       }
       newFrame.setAttribute("allowfullscreen", "");
       newFrame.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
 
-      playerBox.innerHTML = "";
+      const oldFrame = document.getElementById("videoFrame");
+      if (oldFrame) oldFrame.remove();
       playerBox.appendChild(newFrame);
       videoFrame = newFrame;
+
+      sourceTag.classList.remove("hidden", "fallback");
+      if (isClean) {
+        sourceTag.textContent = "✨ Link sạch";
+      } else {
+        sourceTag.textContent = "Trang gốc";
+        sourceTag.classList.add("fallback");
+      }
     }
 
     function applyPlayerSettings(shouldRebuild = false) {
+      const autoClean = state.autoClean !== false;
       const cropEnabled = state.cropEnabled !== false;
       const blockPopup = state.blockPopup !== false;
       const top = getCropTop();
 
-      if (shouldRebuild && videoFrame.src) {
-        rebuildIframe(videoFrame.src);
+      if (shouldRebuild && videoFrame && videoFrame.src) {
+        rebuildIframe(videoFrame.src, currentUsingClean);
       }
 
-      playerBox.classList.toggle("cropped", cropEnabled);
-      if (cropEnabled) {
+      const activeCrop = !currentUsingClean && cropEnabled;
+      playerBox.classList.toggle("cropped", activeCrop);
+      if (activeCrop) {
         videoFrame.style.top = `-${top}px`;
         videoFrame.style.height = `calc(100% + ${top}px)`;
       } else {
@@ -659,17 +748,20 @@
         videoFrame.style.height = "100%";
       }
 
+      cleanToggleBtn.textContent = autoClean ? "✨ Link sạch: BẬT" : "✨ Link sạch: TẮT";
+      cleanToggleBtn.classList.toggle("btn-active", autoClean);
+
       popupToggleBtn.textContent = blockPopup ? "🛡 Chặn popup: BẬT" : "🛡 Chặn popup: TẮT";
       popupToggleBtn.classList.toggle("btn-active", blockPopup);
 
       cropToggleBtn.textContent = cropEnabled ? "✂ Cắt khung: BẬT" : "✂ Cắt khung: TẮT";
-      cropToggleBtn.classList.toggle("btn-active", cropEnabled);
+      cropToggleBtn.classList.toggle("btn-active", cropEnabled && !currentUsingClean);
       cropVal.textContent = `${top}px`;
-      cropUpBtn.disabled = !cropEnabled;
-      cropDownBtn.disabled = !cropEnabled;
+      cropUpBtn.disabled = !activeCrop;
+      cropDownBtn.disabled = !activeCrop;
     }
 
-    function selectEpisode(epId, shouldScroll = false) {
+    async function selectEpisode(epId, shouldScroll = false, forceRefreshClean = false) {
       const season = getCurrentSeason();
       const episodes = getSeasonEpisodes(season);
       const idx = episodes.findIndex(e => e.id === epId);
@@ -680,34 +772,66 @@
       state.currentEpBySeason[season.id] = ep.id;
       saveState();
 
-      rebuildIframe(ep.url);
-      applyPlayerSettings(false);
-
       nowLabel.textContent = `${season.name} • ${ep.label}`;
       nowTitle.textContent = `${ep.label}: ${ep.title}`;
       openExternalBtn.href = ep.url;
+      timeNoteInput.value = (state.timeNotes && state.timeNotes[ep.id]) || "";
 
       const sIdx = SEASONS.findIndex(s => s.id === season.id);
       prevBtn.disabled = idx <= 0;
       nextBtn.disabled = (idx >= episodes.length - 1) && (sIdx >= SEASONS.length - 1);
 
-      prevBtn.onclick = () => {
-        if (idx > 0) selectEpisode(episodes[idx - 1].id, true);
-      };
-
+      prevBtn.onclick = () => { if (idx > 0) selectEpisode(episodes[idx - 1].id, true); };
       nextBtn.onclick = () => {
         if (!state.watched.includes(ep.id)) {
           state.watched.push(ep.id);
           saveState();
         }
-        if (idx < episodes.length - 1) {
-          selectEpisode(episodes[idx + 1].id, true);
-        } else if (sIdx < SEASONS.length - 1) {
-          switchSeason(SEASONS[sIdx + 1].id);
-        }
+        if (idx < episodes.length - 1) selectEpisode(episodes[idx + 1].id, true);
+        else if (sIdx < SEASONS.length - 1) switchSeason(SEASONS[sIdx + 1].id);
       };
 
       render(shouldScroll);
+
+      const token = ++activeFetchToken;
+      const autoClean = state.autoClean !== false;
+      const isAlreadyDirect = !ep.url.includes("phimfun.net");
+
+      if (isAlreadyDirect) {
+        playerStatus.classList.add("hidden");
+        rebuildIframe(ep.url, true);
+        applyPlayerSettings(false);
+        return;
+      }
+
+      if (!autoClean) {
+        playerStatus.classList.add("hidden");
+        rebuildIframe(ep.url, false);
+        applyPlayerSettings(false);
+        return;
+      }
+
+      state.cleanUrlCache = state.cleanUrlCache || {};
+      if (!forceRefreshClean && state.cleanUrlCache[ep.id]) {
+        playerStatus.classList.add("hidden");
+        rebuildIframe(state.cleanUrlCache[ep.id], true);
+        applyPlayerSettings(false);
+        return;
+      }
+
+      playerStatus.classList.remove("hidden");
+      const cleanUrl = await fetchCleanEmbedUrl(ep.url);
+      if (token !== activeFetchToken) return;
+      playerStatus.classList.add("hidden");
+
+      if (cleanUrl) {
+        state.cleanUrlCache[ep.id] = cleanUrl;
+        saveState();
+        rebuildIframe(cleanUrl, true);
+      } else {
+        rebuildIframe(ep.url, false);
+      }
+      applyPlayerSettings(false);
     }
 
     function switchSeason(seasonId) {
@@ -720,13 +844,27 @@
     }
 
     function toggleWatched(epId) {
-      if (state.watched.includes(epId)) {
-        state.watched = state.watched.filter(x => x !== epId);
-      } else {
-        state.watched.push(epId);
-      }
+      if (state.watched.includes(epId)) state.watched = state.watched.filter(x => x !== epId);
+      else state.watched.push(epId);
       saveState();
       render();
+    }
+
+    function deleteCustomEpisode(epId) {
+      const season = getCurrentSeason();
+      if (!state.customBySeason || !state.customBySeason[season.id]) return;
+      state.customBySeason[season.id] = state.customBySeason[season.id].filter(e => e.id !== epId);
+      state.watched = (state.watched || []).filter(id => id !== epId);
+      if (state.cleanUrlCache) delete state.cleanUrlCache[epId];
+      if (state.timeNotes) delete state.timeNotes[epId];
+      saveState();
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      if (currentEpId === epId) {
+        const eps = getSeasonEpisodes(season);
+        selectEpisode(eps[0] && eps[0].id, true);
+      } else {
+        render();
+      }
     }
 
     function render(shouldScroll = false) {
@@ -760,32 +898,47 @@
       filtered.forEach(ep => {
         const isWatched = watchedSet.has(ep.id);
         const isActive = ep.id === currentEpId;
+        const note = state.timeNotes && state.timeNotes[ep.id];
 
         const row = document.createElement("div");
         row.className = `ep-item${isActive ? " active" : ""}${isWatched ? " watched" : ""}`;
         row.innerHTML = `
           <div class="ep-info">
-            <div class="ep-num">${ep.label}</div>
+            <div class="ep-num">
+              <span>${ep.label}</span>
+              ${note ? `<span class="ep-time-badge">⏱ ${note}</span>` : ""}
+            </div>
             <div class="ep-name">${ep.title}</div>
           </div>
-          <button class="check-btn ${isWatched ? "done" : ""}" title="Đánh dấu đã xem">✓</button>
+          <div class="ep-actions">
+            ${ep.isCustom ? `<button class="del-btn" title="Xóa tập này">✕</button>` : ""}
+            <button class="check-btn ${isWatched ? "done" : ""}" title="Đánh dấu đã xem">✓</button>
+          </div>
         `;
 
         row.addEventListener("click", (e) => {
-          if (e.target.closest(".check-btn")) return;
+          if (e.target.closest(".check-btn") || e.target.closest(".del-btn")) return;
           selectEpisode(ep.id);
         });
 
         row.querySelector(".check-btn").addEventListener("click", () => toggleWatched(ep.id));
-        epList.appendChild(row);
+        const delBtn = row.querySelector(".del-btn");
+        if (delBtn) delBtn.addEventListener("click", () => deleteCustomEpisode(ep.id));
 
-        if (isActive && shouldScroll) {
-          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        epList.appendChild(row);
+        if (isActive && shouldScroll) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     }
 
     seasonSelect.addEventListener("change", (e) => switchSeason(e.target.value));
+
+    cleanToggleBtn.addEventListener("click", () => {
+      state.autoClean = !(state.autoClean !== false);
+      saveState();
+      const season = getCurrentSeason();
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      selectEpisode(currentEpId, false);
+    });
 
     popupToggleBtn.addEventListener("click", () => {
       state.blockPopup = !(state.blockPopup !== false);
@@ -811,6 +964,18 @@
       applyPlayerSettings(false);
     });
 
+    timeNoteInput.addEventListener("input", () => {
+      const season = getCurrentSeason();
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      if (!currentEpId) return;
+      state.timeNotes = state.timeNotes || {};
+      const val = timeNoteInput.value.trim();
+      if (val) state.timeNotes[currentEpId] = val;
+      else delete state.timeNotes[currentEpId];
+      saveState();
+      render();
+    });
+
     window.addEventListener("resize", () => applyPlayerSettings(false));
 
     markCurrentBtn.addEventListener("click", () => {
@@ -820,10 +985,9 @@
     });
 
     reloadFrameBtn.addEventListener("click", () => {
-      if (videoFrame.src) {
-        rebuildIframe(videoFrame.src);
-        applyPlayerSettings(false);
-      }
+      const season = getCurrentSeason();
+      const currentEpId = state.currentEpBySeason && state.currentEpBySeason[season.id];
+      if (currentEpId) selectEpisode(currentEpId, false, true);
     });
 
     document.getElementById("theaterBtn").addEventListener("click", () => {
@@ -860,7 +1024,8 @@
         id: `${season.id}_custom_${Date.now()}`,
         label: `Tập ${all.length + 1}`,
         title: titleInput.value.trim(),
-        url: urlInput.value.trim()
+        url: urlInput.value.trim(),
+        isCustom: true
       };
 
       state.customBySeason = state.customBySeason || {};
