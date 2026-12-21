@@ -437,7 +437,7 @@
       <div class="crop-group" title="Tắt cắt khung khi cần cuộn xuống đổi Server">
         <button class="btn btn-sm" id="cropToggleBtn">✂ Cắt khung: BẬT</button>
         <button class="btn btn-sm" id="cropUpBtn" title="Dịch khung lên">▲</button>
-        <span class="crop-val" id="cropVal">96px</span>
+        <span class="crop-val" id="cropVal">92px</span>
         <button class="btn btn-sm" id="cropDownBtn" title="Dịch khung xuống">▼</button>
       </div>
       <button class="btn" id="theaterBtn">⛶ Rạp</button>
@@ -535,8 +535,8 @@
     function isMobileView() { return window.innerWidth <= 600; }
 
     function getCropTop() {
-      if (isMobileView()) return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 96;
-      return typeof state.cropTop === "number" ? state.cropTop : 72;
+      if (isMobileView()) return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 92;
+      return typeof state.cropTop === "number" ? state.cropTop : 92;
     }
 
     function setCropTop(val) {
@@ -569,8 +569,8 @@
         customBySeason: {},
         timeNotes: {},
         cropEnabled: true,
-        cropTop: 72,
-        cropTopMobile: 96,
+        cropTop: 92,
+        cropTopMobile: 92,
         blockPopup: true
       };
     }
