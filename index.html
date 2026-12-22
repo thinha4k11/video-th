@@ -180,6 +180,46 @@
       overflow: hidden;
     }
 
+    /* Toàn màn hình tự dựng: chỉ dùng CSS, không gọi Fullscreen API nên chạy được
+       cả khi mở từ màn hình chính. Khung phát được phóng to nguyên trạng. */
+    .fs-stage { position: relative; width: 100%; }
+    .fs-ctrl { display: none; }
+
+    body.fs { overflow: hidden; background: #000; }
+    body.fs .topbar, body.fs .player-bar, body.fs .sidebar { display: none; }
+    body.fs .fs-stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 1000;
+      background: #000;
+      overflow: hidden;
+    }
+    body.fs .player-box {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 0;
+      border-radius: 0;
+    }
+    body.fs .fs-ctrl {
+      display: block;
+      position: absolute;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 1.05rem;
+      opacity: 0.5;
+      cursor: pointer;
+    }
+    body.fs .fs-ctrl:active, body.fs .fs-ctrl:hover { opacity: 1; }
+    body.fs .fs-ctrl:disabled { opacity: 0.15; }
+    #fsExitBtn { top: 24px; }
+    #fsNextBtn { bottom: 24px; }
+
     .player-bar {
       display: flex;
       flex-wrap: wrap;
@@ -449,6 +489,7 @@
 
   <main class="main" id="mainLayout">
     <section class="player-col">
+      <div class="fs-stage" id="fsStage">
       <div class="player-box cropped" id="playerBox">
         <iframe
           id="videoFrame"
@@ -461,6 +502,9 @@
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         ></iframe>
       </div>
+      <button class="fs-ctrl" id="fsExitBtn" title="Thoát toàn màn hình" aria-label="Thoát toàn màn hình">✕</button>
+      <button class="fs-ctrl" id="fsNextBtn" title="Tập sau" aria-label="Tập sau">⏭</button>
+      </div>
 
       <div class="player-bar">
         <div>
@@ -471,6 +515,7 @@
           <label class="time-note-wrap" title="Ghi nhớ phút giây đang xem dở của tập này">
             ⏱ <input type="text" class="time-note-input" id="timeNoteInput" placeholder="00:00" maxlength="8" />
           </label>
+          <button class="btn btn-primary" id="fsBtn" title="Phóng khung phát ra toàn màn hình, giữ trình phát của web">⛶ Toàn màn</button>
           <button class="btn" id="prevBtn">⏮ Tập trước</button>
           <button class="btn" id="markCurrentBtn">✓ Đánh dấu đã xem</button>
           <button class="btn btn-primary" id="nextBtn">Tập sau ⏭</button>
@@ -536,7 +581,10 @@
       { id: "s11", name: "The X-Files — Season 11", slug: "the-x-files-season-11-4727", count: 10 }
     ];
 
-    function isMobileView() { return window.innerWidth <= 600; }
+    // Khi đang toàn màn: { w, h, mobile } chụp lại lúc bấm, để xoay máy không làm lệch phần cắt khung
+    let fs = null;
+
+    function isMobileView() { return fs ? fs.mobile : window.innerWidth <= 600; }
 
     function getCropTop() {
       if (isMobileView()) return typeof state.cropTopMobile === "number" ? state.cropTopMobile : 92;
@@ -603,6 +651,8 @@
     const progressPercent = document.getElementById("progressPercent");
     const progressFill = document.getElementById("progressFill");
 
+    const fsStage = document.getElementById("fsStage");
+    const fsNextBtn = document.getElementById("fsNextBtn");
     const popupToggleBtn = document.getElementById("popupToggleBtn");
     const cropToggleBtn = document.getElementById("cropToggleBtn");
     const cropUpBtn = document.getElementById("cropUpBtn");
@@ -672,6 +722,8 @@
         videoFrame.style.height = "100%";
       }
 
+      layoutFullscreen();
+
       popupToggleBtn.textContent = blockPopup ? "🛡 Chặn popup: BẬT" : "🛡 Chặn popup: TẮT";
       popupToggleBtn.classList.toggle("btn-active", blockPopup);
 
@@ -680,6 +732,48 @@
       cropVal.textContent = `${top}px`;
       cropUpBtn.disabled = !cropEnabled;
       cropDownBtn.disabled = !cropEnabled;
+    }
+
+    function layoutFullscreen() {
+      if (!fs) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // Máy cảm ứng đang dựng dọc (hoặc khóa xoay): tự xoay ngang khung phát
+      const rotate = vh > vw && window.matchMedia("(pointer: coarse)").matches;
+      const w = rotate ? vh : vw;
+      const h = rotate ? vw : vh;
+
+      fsStage.style.width = `${w}px`;
+      fsStage.style.height = `${h}px`;
+      fsStage.style.transform = `translate(-50%, -50%)${rotate ? " rotate(90deg)" : ""}`;
+
+      playerBox.style.width = `${fs.w}px`;
+      playerBox.style.height = `${fs.h}px`;
+      playerBox.style.transform = `translate(-50%, -50%) scale(${Math.min(w / fs.w, h / fs.h)})`;
+
+      const side = state.cropEnabled !== false ? (fs.mobile ? 15 : 12) : 0;
+      videoFrame.style.left = `-${side}px`;
+      videoFrame.style.width = `calc(100% + ${side * 2}px)`;
+      fsNextBtn.disabled = nextBtn.disabled;
+    }
+
+    function enterFullscreen() {
+      if (fs) return;
+      const w = playerBox.clientWidth;
+      fs = { w, h: Math.round(w * 9 / 16), mobile: window.innerWidth <= 600, scrollY: window.scrollY };
+      document.body.classList.add("fs");
+      applyPlayerSettings(false);
+    }
+
+    function exitFullscreen() {
+      if (!fs) return;
+      const y = fs.scrollY;
+      fs = null;
+      document.body.classList.remove("fs");
+      [fsStage, playerBox].forEach(el => { el.style.width = el.style.height = el.style.transform = ""; });
+      videoFrame.style.left = videoFrame.style.width = "";
+      applyPlayerSettings(false);
+      window.scrollTo(0, y);
     }
 
     function selectEpisode(epId, shouldScroll = false) {
@@ -704,6 +798,7 @@
       const sIdx = SEASONS.findIndex(s => s.id === season.id);
       prevBtn.disabled = idx <= 0;
       nextBtn.disabled = (idx >= episodes.length - 1) && (sIdx >= SEASONS.length - 1);
+      fsNextBtn.disabled = nextBtn.disabled;
 
       prevBtn.onclick = () => { if (idx > 0) selectEpisode(episodes[idx - 1].id, true); };
       nextBtn.onclick = () => {
@@ -852,6 +947,13 @@
     });
 
     window.addEventListener("resize", () => applyPlayerSettings(false));
+    // iOS đôi khi báo kích thước cũ ngay lúc xoay, nên tính lại sau một nhịp
+    window.addEventListener("orientationchange", () => setTimeout(() => applyPlayerSettings(false), 350));
+
+    document.getElementById("fsBtn").addEventListener("click", enterFullscreen);
+    document.getElementById("fsExitBtn").addEventListener("click", exitFullscreen);
+    fsNextBtn.addEventListener("click", () => nextBtn.click());
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") exitFullscreen(); });
 
     markCurrentBtn.addEventListener("click", () => {
       const season = getCurrentSeason();
