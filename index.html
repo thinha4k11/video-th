@@ -50,7 +50,8 @@
     #jumpBtn { width:100%; margin-top:8px; }
     label.chk2 { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--mute); }
     label.chk2 input { width:20px; min-height:20px; accent-color:var(--ink); }
-    #epList { list-style:none; margin:8px 0 0; padding:0; background:var(--panel); border:1px solid var(--line); }
+    #curLine { display:block; width:100%; margin-top:8px; padding:0 10px; text-align:left; font-size:14px; background:var(--bar); border-color:var(--line); border-bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #epList { list-style:none; margin:0; padding:0; background:var(--panel); border:1px solid var(--line); }
     #epList:empty { display:none; }
     #epList li { display:flex; gap:8px; align-items:center; padding:5px 6px 5px 8px; border-bottom:1px solid var(--soft); cursor:pointer; scroll-margin:calc(min(60vh, 56.25vw) + 80px) 0 20px; }
     #epList li:last-child { border-bottom:0; }
@@ -78,7 +79,7 @@
       .stage { max-width:calc((100vh - 60px) * 16 / 9); }
       #bar { border-top:0; }
       .wrap { width:100%; max-width:none; margin:0; min-height:0; display:flex; flex-direction:column; border-left:1px solid var(--line); padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
-      .top, .tools, #seasonSelect, #jumpBtn { flex:none; }
+      .top, .tools, #seasonSelect, #jumpBtn, #curLine { flex:none; }
       #epList { overflow-y:auto; min-height:0; }
       #epList li { scroll-margin:51px 0; }
     }
@@ -134,6 +135,7 @@
       <div class="mute" id="count"></div>
     </div>
     <button type="button" class="pri" id="jumpBtn" hidden></button>
+    <button type="button" id="curLine" title="Cuộn tới tập đang xem"></button>
     <ul id="epList"></ul>
   </div>
 
@@ -396,6 +398,9 @@
       $("jumpBtn").hidden = !far || far.ep.id === cur;
       if (far) $("jumpBtn").textContent = `Tới ${far.season.name.split("—")[1].trim()}, ${far.ep.label} (máy khác đang xem)`;
 
+      const now = episodes.find(e => e.id === cur);
+      $("curLine").replaceChildren("Đang xem: ", el("b", "", now ? `${now.label} – ${now.title}` : ""));
+
       epList.replaceChildren();
       episodes.forEach((ep, i) => {
         const isDone = watched.has(ep.id);
@@ -473,6 +478,10 @@
 
     seasonSelect.onchange = () => switchSeason(seasonSelect.value);
     $("filterSelect").onchange = e => { currentFilter = e.target.value; render(); };
+    $("curLine").onclick = () => {
+      if (!epList.querySelector(".cur")) { $("filterSelect").value = currentFilter = "all"; render(); }
+      epList.querySelector(".cur").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
     $("cropUpBtn").onclick = () => changeCrop(4);
     $("cropDownBtn").onclick = () => changeCrop(-4);
     $("cropToggleBtn").onclick = () => {

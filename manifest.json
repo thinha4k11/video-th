@@ -3,7 +3,7 @@
   "short_name": "video-th",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#0a0d12",
   "theme_color": "#121720",
   "icons": [
